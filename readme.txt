@@ -40,6 +40,7 @@ Speed My A$$ Up does not rely on external cloud SaaS servers for Critical CSS or
 = 1.0.2 =
 * Fix: requests with fbclid, utm_* or gclid parameters no longer cause a fatal error when Guard My A$$ is active.
 * Fix: plugin header, SMAU_VERSION constant and stable tag now report the same version.
+* Internal: rebuilt on wpb-plugin-base v1.0.0 — licensing, self-updater, release builder, and multi-plugin-safe uninstall. No feature changes; existing installs keep running unlocked (no demo cutoff set).
 
 = 1.0.1 =
 * Version bump for Suite compatibility.
