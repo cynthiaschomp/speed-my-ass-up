@@ -94,7 +94,7 @@ class SMAU_AI_CSS_Engine {
         }
 
         // 1. Fetch HTML of target URL
-        $response = wp_remote_get($url, ['timeout' => 12, 'sslverify' => false]);
+        $response = wp_remote_get($url, ['timeout' => 12, 'sslverify' => smau_sslverify()]);
         if (is_wp_error($response)) {
             return $response;
         }

@@ -42,6 +42,16 @@ require_once SMAU_PATH . "includes/class-smau-cli-command.php";
 /**
  * Plugin Activation
  */
+/**
+ * Whether to check the certificate when this plugin fetches pages.
+ * Always yes, except on a site marked as a local development copy, where
+ * self-signed certificates are normal. Change with the smau_sslverify filter.
+ */
+function smau_sslverify() {
+    $local = function_exists("wp_get_environment_type") && wp_get_environment_type() === "local";
+    return (bool) apply_filters("smau_sslverify", !$local);
+}
+
 function smau_activate() {
     $default_settings = [
         "page_cache_enabled"        => true,
@@ -1152,7 +1162,11 @@ add_action("wp_ajax_smau_run_benchmark", function() {
         wp_send_json_error("Unauthorized", 403);
     }
 
-    $url = !empty($_POST["url"]) ? esc_url_raw($_POST["url"]) : home_url("/");
+    $url = !empty($_POST["url"]) ? esc_url_raw(wp_unslash($_POST["url"])) : home_url("/");
+    // The benchmark is for this site only; it must not be a way to make the server fetch other addresses.
+    if (strtolower((string) wp_parse_url($url, PHP_URL_HOST)) !== strtolower((string) wp_parse_url(home_url("/"), PHP_URL_HOST))) {
+        wp_send_json_error("Only pages on this site can be benchmarked.", 400);
+    }
     $iterations = !empty($_POST["iterations"]) ? min(10, max(1, (int)$_POST["iterations"])) : 3;
 
     $times = [];
@@ -1160,7 +1174,7 @@ add_action("wp_ajax_smau_run_benchmark", function() {
 
     for ($i = 1; $i <= $iterations; $i++) {
         $start = microtime(true);
-        $response = wp_remote_get($url, ["sslverify" => false, "timeout" => 12]);
+        $response = wp_remote_get($url, ["sslverify" => smau_sslverify(), "timeout" => 12]);
         $duration = (microtime(true) - $start) * 1000;
 
         if (is_wp_error($response)) {

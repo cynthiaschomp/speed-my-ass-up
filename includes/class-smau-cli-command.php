@@ -171,7 +171,7 @@ class SMAU_CLI_Command extends WP_CLI_Command {
 
         for ($i = 1; $i <= $iterations; $i++) {
             $start = microtime(true);
-            $response = wp_remote_get($url, ['sslverify' => false, 'timeout' => 10]);
+            $response = wp_remote_get($url, ['sslverify' => smau_sslverify(), 'timeout' => 10]);
             $duration = (microtime(true) - $start) * 1000;
 
             if (is_wp_error($response)) {

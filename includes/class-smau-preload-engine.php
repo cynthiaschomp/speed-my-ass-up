@@ -128,7 +128,7 @@ class SMAU_Preload_Engine {
         $page_urls = [home_url('/')];
 
         foreach ($sitemap_candidates as $sitemap_url) {
-            $response = wp_remote_get($sitemap_url, ['timeout' => 8, 'sslverify' => false]);
+            $response = wp_remote_get($sitemap_url, ['timeout' => 8, 'sslverify' => smau_sslverify()]);
             if (!is_wp_error($response) && wp_remote_retrieve_response_code($response) === 200) {
                 $body = wp_remote_retrieve_body($response);
                 if (preg_match_all('/<loc>(https?:\/\/[^<]+)<\/loc>/i', $body, $matches)) {
@@ -136,7 +136,7 @@ class SMAU_Preload_Engine {
                     foreach ($found_urls as $u) {
                         if (str_ends_with($u, '.xml')) {
                             // Sub-sitemap: fetch child URLs
-                            $sub_resp = wp_remote_get($u, ['timeout' => 5, 'sslverify' => false]);
+                            $sub_resp = wp_remote_get($u, ['timeout' => 5, 'sslverify' => smau_sslverify()]);
                             if (!is_wp_error($sub_resp) && wp_remote_retrieve_response_code($sub_resp) === 200) {
                                 $sub_body = wp_remote_retrieve_body($sub_resp);
                                 if (preg_match_all('/<loc>(https?:\/\/[^<]+)<\/loc>/i', $sub_body, $sub_matches)) {
@@ -172,7 +172,7 @@ class SMAU_Preload_Engine {
         foreach (array_slice($page_urls, 0, $limit) as $target_url) {
             $response = wp_remote_get($target_url, [
                 'timeout'    => 5,
-                'sslverify'  => false,
+                'sslverify'  => smau_sslverify(),
                 'user-agent' => 'SMAU-Sitemap-Preloader/' . SMAU_VERSION
             ]);
             if (!is_wp_error($response) && wp_remote_retrieve_response_code($response) === 200) {
